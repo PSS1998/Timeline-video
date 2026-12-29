@@ -159,13 +159,16 @@ def extract_activity(segment, start, end, gps, times):
                 origin=origin, dest=destination, area=None if intercity else area)
 
 
-def load_timeline(path):
+def read_segments(path):
     raw = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(raw, dict) or not isinstance(raw.get("semanticSegments"), list):
         raise ValueError("Expected a Google Maps Timeline JSON export with a semanticSegments list.")
+    return raw["semanticSegments"]
 
+
+def load_timeline(path):
     ranges, records, gps = {}, defaultdict(list), set()
-    for row in raw["semanticSegments"]:
+    for row in read_segments(path):
         if not isinstance(row, dict):
             continue
         start, end = date_time(row.get("startTime")), date_time(row.get("endTime"))

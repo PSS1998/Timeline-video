@@ -9,7 +9,7 @@ import tempfile
 from imageio_ffmpeg import get_ffmpeg_exe
 
 
-def encode_mp4(target, frames, size, fps, frame_count, audio=None, maxrate="430k"):
+def encode_mp4(target, frames, size, fps, frame_count, audio=None, maxrate="430k", crf=23):
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg = shutil.which("ffmpeg") or get_ffmpeg_exe()
@@ -32,7 +32,7 @@ def encode_mp4(target, frames, size, fps, frame_count, audio=None, maxrate="430k
             command += ["-an"]
         command += [
             "-c:v", "libx264", "-preset", "veryfast", "-threads", "2",
-            "-filter_threads", "1", "-pix_fmt", "yuv420p", "-crf", "23",
+            "-filter_threads", "1", "-pix_fmt", "yuv420p", "-crf", str(crf),
             "-maxrate", maxrate, "-bufsize", "900k", "-movflags", "+faststart",
             str(staging),
         ]
